@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 
 /* ---------- sahne ---------- */
-#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%;background:var(--ink);overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:var(--ink);overflow:hidden}
 .slide{position:absolute;inset:0;overflow:hidden;background:var(--ink);opacity:0;visibility:hidden;z-index:1;transition:opacity .9s var(--ease),visibility 0s linear .9s;font-variant-numeric:lining-nums}
 .slide.far{display:none}
 .slide.active{opacity:1;visibility:visible;z-index:2;transition:opacity .9s var(--ease),visibility 0s}
@@ -581,7 +581,13 @@ const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos",
 function taksit(i){let m=11+(i-1),y=2026+Math.floor(m/12);m%=12;const d=m===1?((y%4===0)?29:28):30;return {d,m,y,txt:d+" "+AY[m]+" "+y};}
 
 /* ölçek */
-function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform="scale("+s+")";
+/* Sahnenin kenarları ekran pikseline tam oturur: genişlik 16'nın katı cihaz pikseli (yükseklik de tam sayı), konum tam piksel.
+   Kenar yarım piksele düşünce hareketli sayfalarda en dış piksel sütunu kareden kareye yanıp sönüyordu. */
+function fit(){const d=window.devicePixelRatio||1,vw=innerWidth,vh=innerHeight,e=1/512;
+  /* e: kenarları piksel sınırının çok az içine çeker; kayan nokta hatası bir dış satırı içeri katmasın */
+  const W=Math.max(16,Math.floor(Math.min(vw/1920,vh/1080)*1920*d/16)*16),H=W*9/16,s=(W-2*e)/(1920*d);
+  const x=(Math.round((vw*d-W)/2)+e)/d,y=(Math.round((vh*d-H)/2)+e)/d;
+  stage.style.transform="translate("+x+"px,"+y+"px) scale("+s+")";
   const rot=$("#rot");if(innerHeight>innerWidth&&innerWidth<900&&!rot.dataset.off)rot.classList.add("on");else rot.classList.remove("on");}
 addEventListener("resize",fit);fit();
 $("#rot").addEventListener("click",e=>{e.currentTarget.dataset.off=1;e.currentTarget.classList.remove("on");});
